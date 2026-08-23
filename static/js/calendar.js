@@ -11,8 +11,25 @@ const photoInput =
     document.getElementById("photo-input");
 
 
+
+
 let currentDate = new Date();
 let currentView = "date";
+
+function formatLocalDate(date) {
+
+    const year = date.getFullYear();
+
+    const month = String(
+        date.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        date.getDate()
+    ).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
 
 
 /* ---------------------------------------
@@ -77,19 +94,48 @@ function updateHeader() {
 /* ---------------------------------------
    DATE VIEW
 --------------------------------------- */
+async function renderDateView() {
 
-function renderDateView() {
+    const weekday = currentDate.toLocaleDateString(
+        "en-US",
+        {
+            weekday: "long"
+        }
+    );
 
-    const weekday = currentDate.toLocaleDateString("en-US", {
-        weekday: "long"
-    });
+
+    const fullDate = currentDate.toLocaleDateString(
+        "en-US",
+        {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }
+    );
 
 
-    const fullDate = currentDate.toLocaleDateString("en-US", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-    });
+    calendarView.innerHTML = `
+
+        <div class="date-view loading">
+
+            loading...
+
+        </div>
+
+    `;
+
+
+    const data =
+        await loadDatePhotos(currentDate);
+
+    const photos = data.photos || {};
+
+
+    const aryanPhoto =
+        photos.aryan?.url || null;
+
+    const aditiPhoto =
+        photos.aditi?.url || null;
 
 
     calendarView.innerHTML = `
@@ -97,17 +143,40 @@ function renderDateView() {
         <div class="date-view">
 
             <div class="date-heading">
-                ${weekday} · ${fullDate}
+
+                ${weekday}
+                ·
+                ${fullDate}
+
             </div>
 
 
             <div class="photos">
 
+
                 <div class="polaroid aryan-card">
 
-                    <div class="photo-placeholder">
-                        Aryan
+                    <div class="polaroid-image">
+
+                        ${
+                            aryanPhoto
+
+                            ?
+
+                            `<img
+                                src="${aryanPhoto}"
+                                alt="Aryan's photo"
+                            >`
+
+                            :
+
+                            `<div class="photo-placeholder">
+                                no photo
+                            </div>`
+                        }
+
                     </div>
+
 
                     <div class="polaroid-name">
                         aryan
@@ -116,17 +185,37 @@ function renderDateView() {
                 </div>
 
 
+
                 <div class="polaroid aditi-card">
 
-                    <div class="photo-placeholder">
-                        Aditi
+                    <div class="polaroid-image">
+
+                        ${
+                            aditiPhoto
+
+                            ?
+
+                            `<img
+                                src="${aditiPhoto}"
+                                alt="Aditi's photo"
+                            >`
+
+                            :
+
+                            `<div class="photo-placeholder">
+                                no photo
+                            </div>`
+                        }
+
                     </div>
+
 
                     <div class="polaroid-name">
                         aditi
                     </div>
 
                 </div>
+
 
             </div>
 
@@ -135,19 +224,99 @@ function renderDateView() {
     `;
 
 }
+// function renderDateView() {
+
+//     const weekday = currentDate.toLocaleDateString("en-US", {
+//         weekday: "long"
+//     });
+
+
+//     const fullDate = currentDate.toLocaleDateString("en-US", {
+//         day: "numeric",
+//         month: "long",
+//         year: "numeric"
+//     });
+
+
+//     calendarView.innerHTML = `
+
+//         <div class="date-view">
+
+//             <div class="date-heading">
+//                 ${weekday} · ${fullDate}
+//             </div>
+
+
+//             <div class="photos">
+
+//                 <div class="polaroid aryan-card">
+
+//                     <div class="photo-placeholder">
+//                         Aryan
+//                     </div>
+
+//                     <div class="polaroid-name">
+//                         aryan
+//                     </div>
+
+//                 </div>
+
+
+//                 <div class="polaroid aditi-card">
+
+//                     <div class="photo-placeholder">
+//                         Aditi
+//                     </div>
+
+//                     <div class="polaroid-name">
+//                         aditi
+//                     </div>
+
+//                 </div>
+
+//             </div>
+
+//         </div>
+
+//     `;
+
+// }
 
 
 /* ---------------------------------------
    MONTH VIEW
 --------------------------------------- */
+async function renderMonthView() {
 
-function renderMonthView() {
+    const year =
+        currentDate.getFullYear();
 
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
+    const month =
+        currentDate.getMonth();
 
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const firstDay =
+        new Date(
+            year,
+            month,
+            1
+        ).getDay();
+
+
+    const daysInMonth =
+        new Date(
+            year,
+            month + 1,
+            0
+        ).getDate();
+
+
+    const data =
+        await loadMonthPhotos(currentDate);
+
+
+    const photos =
+        data.photos || {};
 
 
     let html = `
@@ -166,7 +335,9 @@ function renderMonthView() {
 
             </div>
 
+
             <div class="month-grid">
+
     `;
 
 
@@ -179,7 +350,27 @@ function renderMonthView() {
     }
 
 
-    for (let day = 1; day <= daysInMonth; day++) {
+    for (
+        let day = 1;
+        day <= daysInMonth;
+        day++
+    ) {
+
+        const dateKey =
+            `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+
+        const dayPhotos =
+            photos[dateKey] || {};
+
+
+        const aryanPhoto =
+            dayPhotos.aryan || null;
+
+
+        const aditiPhoto =
+            dayPhotos.aditi || null;
+
 
         html += `
 
@@ -193,11 +384,43 @@ function renderMonthView() {
                     ${day}
                 </span>
 
+
                 <div class="thumbnail-dots">
 
-                    <span class="thumbnail-placeholder aryan-dot"></span>
 
-                    <span class="thumbnail-placeholder aditi-dot"></span>
+                    ${
+                        aryanPhoto
+
+                        ?
+
+                        `<img
+                            class="calendar-thumbnail"
+                            src="${aryanPhoto}"
+                            alt="Aryan"
+                        >`
+
+                        :
+
+                        ""
+                    }
+
+
+                    ${
+                        aditiPhoto
+
+                        ?
+
+                        `<img
+                            class="calendar-thumbnail"
+                            src="${aditiPhoto}"
+                            alt="Aditi"
+                        >`
+
+                        :
+
+                        ""
+                    }
+
 
                 </div>
 
@@ -220,31 +443,37 @@ function renderMonthView() {
     calendarView.innerHTML = html;
 
 
-    document.querySelectorAll(".day:not(.empty)").forEach(dayButton => {
+    document
+        .querySelectorAll(".day:not(.empty)")
+        .forEach(dayButton => {
 
-        dayButton.addEventListener("click", () => {
+            
 
-            const selectedDay = Number(dayButton.dataset.day);
+           dayButton.addEventListener(
+    "click",
+    () => {
 
-            currentDate = new Date(
+        const selectedDay =
+            Number(dayButton.dataset.day);
+
+        currentDate =
+            new Date(
                 year,
                 month,
                 selectedDay
             );
 
-            currentView = "date";
+        currentView = "date";
 
-            viewSelector.value = "date";
+        viewSelector.value = "date";
 
-            render();
+        render();
 
+    }
+);
         });
 
-    });
-
 }
-
-
 /* ---------------------------------------
    YEAR VIEW
 --------------------------------------- */
@@ -344,20 +573,43 @@ function renderYearView() {
    RENDER
 --------------------------------------- */
 
-function render() {
+// async function render() {
+
+//     updateHeader();
+
+
+//     if (currentView === "date") {
+
+//         renderDateView();
+
+//     }
+
+//     else if (currentView === "month") {
+
+//         renderMonthView();
+
+//     }
+
+//     else {
+
+//         renderYearView();
+
+//     }
+
+// }
+async function render() {
 
     updateHeader();
 
-
     if (currentView === "date") {
 
-        renderDateView();
+        await renderDateView();
 
     }
 
     else if (currentView === "month") {
 
-        renderMonthView();
+        await renderMonthView();
 
     }
 
@@ -377,7 +629,6 @@ function render() {
 viewSelector.addEventListener("change", () => {
 
     currentView = viewSelector.value;
-
     render();
 
 });
@@ -559,3 +810,73 @@ photoInput.addEventListener("change", async () => {
     }
 
 });
+
+
+async function loadDatePhotos(date) {
+
+    const dateString =
+        formatLocalDate(date);
+
+
+
+    try {
+
+        const response = await fetch(
+            `/api/photos/?date=${dateString}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load photos.");
+        }
+
+        return await response.json();
+
+    } catch (error) {
+
+        console.error(error);
+
+        return {
+            photos: {}
+        };
+
+    }
+}
+
+
+
+async function loadMonthPhotos(date) {
+
+    const year =
+        date.getFullYear();
+
+    const month =
+        date.getMonth() + 1;
+
+
+    try {
+
+        const response = await fetch(
+            `/api/month-photos/?year=${year}&month=${month}`
+        );
+
+
+        if (!response.ok) {
+            throw new Error(
+                "Failed to load month photos."
+            );
+        }
+
+
+        return await response.json();
+
+    } catch (error) {
+
+        console.error(error);
+
+        return {
+            photos: {}
+        };
+
+    }
+
+}

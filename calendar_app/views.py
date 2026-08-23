@@ -5,7 +5,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse_lazy
-
+from datetime import date as date_type
 from .forms import PhotoUploadForm
 from .models import Photo
 from .supabase_client import supabase, SUPABASE_BUCKET
@@ -24,6 +24,110 @@ class CalendarLogoutView(LogoutView):
 def calendar_view(request):
     return render(request, "calendar.html")
 
+@login_required
+def get_photos(request):
+
+    date_string = request.GET.get("date")
+
+    if not date_string:
+        return JsonResponse(
+            {"error": "Date is required."},
+            status=400,
+        )
+
+    try:
+        selected_date = date_type.fromisoformat(date_string)
+
+    except ValueError:
+        return JsonResponse(
+            {"error": "Invalid date."},
+            status=400,
+        )
+
+    photos = Photo.objects.filter(
+        date=selected_date,
+        user__username__in=["aryan", "aditi"],
+    ).select_related("user")
+
+    result = {}
+
+    for photo in photos:
+
+        signed_url = supabase.storage.from_(
+            SUPABASE_BUCKET
+        ).create_signed_url(
+            photo.image_path,
+            10 * 60,
+        )
+
+        result[photo.user.username] = {
+            "id": photo.id,
+            "url": signed_url["signedURL"],
+            "date": photo.date.isoformat(),
+        }
+
+    return JsonResponse({
+        "date": selected_date.isoformat(),
+        "photos": result,
+    })
+
+
+@login_required
+def get_month_photos(request):
+
+    year = request.GET.get("year")
+    month = request.GET.get("month")
+
+    if not year or not month:
+        return JsonResponse(
+            {"error": "Year and month are required."},
+            status=400,
+        )
+
+    try:
+        year = int(year)
+        month = int(month)
+
+        if month < 1 or month > 12:
+            raise ValueError
+
+    except ValueError:
+        return JsonResponse(
+            {"error": "Invalid year or month."},
+            status=400,
+        )
+
+    photos = Photo.objects.filter(
+        date__year=year,
+        date__month=month,
+        user__username__in=["aryan", "aditi"],
+    ).select_related("user")
+
+    result = {}
+
+    for photo in photos:
+
+        date_key = photo.date.isoformat()
+
+        if date_key not in result:
+            result[date_key] = {}
+
+        signed_url = supabase.storage.from_(
+            SUPABASE_BUCKET
+        ).create_signed_url(
+            photo.image_path,
+            10 * 60,
+        )
+
+        result[date_key][photo.user.username] = (
+            signed_url["signedURL"]
+        )
+
+    return JsonResponse({
+        "year": year,
+        "month": month,
+        "photos": result,
+    })
 
 @login_required
 def upload_photo(request):
