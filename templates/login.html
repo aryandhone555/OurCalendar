@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Our Calendar{% endblock %}
+
+{% block content %}
+
+<main class="login-page">
+
+    <div class="login-box">
+
+        <h1>our calendar</h1>
+
+        <p class="login-subtitle">
+            just us, one day at a time.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="field">
+                <label for="id_username">username</label>
+                {{ form.username }}
+            </div>
+
+            <div class="field">
+                <label for="id_password">password</label>
+                {{ form.password }}
+            </div>
+
+            {% if form.errors %}
+                <p class="login-error">
+                    wrong username or password.
+                </p>
+            {% endif %}
+
+            <button type="submit" class="enter-button">
+                enter →
+            </button>
+
+        </form>
+
+    </div>
+
+</main>
+
+{% endblock %}

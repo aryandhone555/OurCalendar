@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Our Calendar{% endblock %}
+
+{% block content %}
+
+<main class="calendar-page">
+
+    <header class="calendar-header">
+
+        <div class="header-left">
+
+            <select id="view-selector">
+                <option value="date">date</option>
+                <option value="month">month</option>
+                <option value="year">year</option>
+            </select>
+
+            <div class="date-navigation">
+
+                <button id="previous-button" type="button">
+                    ←
+                </button>
+
+                <span id="current-period"></span>
+
+                <button id="next-button" type="button">
+                    →
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="header-actions">
+
+            <button
+    class="upload-button"
+    type="button"
+    id="upload-button"
+>
+    + upload
+</button>
+
+<input
+    type="file"
+    id="photo-input"
+    accept="image/*"
+    capture="environment"
+    hidden
+>
+
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    logout
+                </button>
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <section class="calendar-content">
+
+        <div id="calendar-view"></div>
+
+    </section>
+
+</main>
+
+{% load static %}
+<script src="{% static 'js/calendar.js' %}"></script>
+
+{% endblock %}

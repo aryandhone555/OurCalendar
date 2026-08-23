@@ -8,9 +8,19 @@ class Photo(models.Model):
         on_delete=models.CASCADE,
         related_name="photos",
     )
+
     date = models.DateField()
+
     image_path = models.CharField(max_length=500)
-    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    original_name = models.CharField(
+        max_length=255,
+        blank=True,
+    )
+
+    uploaded_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
     class Meta:
         constraints = [
@@ -19,6 +29,7 @@ class Photo(models.Model):
                 name="one_photo_per_user_per_date",
             )
         ]
+
         ordering = ["-date"]
 
     def __str__(self):
